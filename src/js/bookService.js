@@ -19,6 +19,7 @@ var request = function(endpoint) {
 };
 
 var details = {};
+var leadingPunctuation = /^[\s\p{P}]+/u;
 
 var facade = {
   getYear: async function(year, sorting) {
@@ -31,7 +32,12 @@ var facade = {
       book.year = year;
       if (book.tags instanceof Array) book.tags = new Set(book.tags);
       if (!book.shuffle) book.shuffle = Math.random();
-      book.sortingTitle = book.title.replace(/^(the|a|an)\s+/i, "").toLowerCase();
+      // Punctuation can precede the article or the first word after it.
+      book.sortingTitle = book.title
+        .replace(leadingPunctuation, "")
+        .replace(/^(the|a|an)\s+/i, "")
+        .replace(leadingPunctuation, "")
+        .toLowerCase();
     });
     var copy = index.slice();
     if (sorting == "list") {
